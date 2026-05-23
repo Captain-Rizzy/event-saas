@@ -5,31 +5,47 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import BookingConfirmation from "./pages/BookingConfirmation";
+import BookingLookup from "./pages/BookingLookup";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminEvent from "./pages/admin/AdminEvent";
+import AdminTickets from "./pages/admin/AdminTickets";
+import AdminBookings from "./pages/admin/AdminBookings";
+import AdminSponsorship from "./pages/admin/AdminSponsorship";
+import AdminApplications from "./pages/admin/AdminApplications";
+import AdminGallery from "./pages/admin/AdminGallery";
+import AdminContacts from "./pages/admin/AdminContacts";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      {/* Public routes */}
+      <Route path="/" component={Home} />
+      <Route path="/booking-lookup" component={BookingLookup} />
+      <Route path="/booking/:code" component={BookingConfirmation} />
+
+      {/* Admin routes */}
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/event" component={AdminEvent} />
+      <Route path="/admin/tickets" component={AdminTickets} />
+      <Route path="/admin/bookings" component={AdminBookings} />
+      <Route path="/admin/sponsorship" component={AdminSponsorship} />
+      <Route path="/admin/applications" component={AdminApplications} />
+      <Route path="/admin/gallery" component={AdminGallery} />
+      <Route path="/admin/contacts" component={AdminContacts} />
+      <Route path="/admin/settings" component={AdminSettings} />
+
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
           <Router />

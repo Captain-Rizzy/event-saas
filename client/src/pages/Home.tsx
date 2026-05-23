@@ -1,31 +1,82 @@
-import { useAuth } from "@/_core/hooks/useAuth";
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { getLoginUrl } from "@/const";
-import { Streamdown } from 'streamdown';
+import { trpc } from "@/lib/trpc";
+import HeroSection from "@/components/public/HeroSection";
+import AboutSection from "@/components/public/AboutSection";
+import TicketsSection from "@/components/public/TicketsSection";
+import SponsorshipSection from "@/components/public/SponsorshipSection";
+import GallerySection from "@/components/public/GallerySection";
+import ContactSection from "@/components/public/ContactSection";
+import WhatsAppButton from "@/components/public/WhatsAppButton";
+import PublicNavbar from "@/components/public/PublicNavbar";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+function Footer() {
+  return (
+    <footer className="bg-onyx-950 border-t border-gold-500/20 py-8">
+      <div className="container text-center">
+        <div className="deco-divider max-w-xs mx-auto mb-6">
+          <span className="text-gold-500/40 text-sm">◆</span>
+        </div>
+        <p className="font-display text-xs tracking-[0.3em] uppercase text-onyx-600">
+          © {new Date().getFullYear()} · All Rights Reserved
+        </p>
+        <p className="font-serif text-xs text-onyx-700 italic mt-2">
+          Powered by EventFlow
+        </p>
+      </div>
+    </footer>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <div className="min-h-screen bg-onyx-950 flex items-center justify-center">
+      <div className="text-center space-y-4">
+        <div className="w-12 h-12 border-2 border-gold-500 border-t-transparent rounded-full animate-spin mx-auto" />
+        <p className="font-display text-gold-500 tracking-[0.3em] text-xs uppercase">Loading</p>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
-  // The userAuth hooks provides authentication state
-  // To implement login/logout functionality, simply call logout() or redirect to getLoginUrl()
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
+  const { data: settings, isLoading } = trpc.event.getSettings.useQuery();
 
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  if (isLoading) return <LoadingSkeleton />;
+
+  if (!settings) {
+    return (
+      <div className="min-h-screen bg-onyx-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-gold-500/40 text-6xl mb-6">◆</div>
+          <h1 className="font-display text-2xl text-foreground tracking-widest uppercase mb-4">
+            Event Coming Soon
+          </h1>
+          <p className="font-serif text-onyx-400 italic">
+            Check back soon for more details.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
+    <div className="min-h-screen bg-background">
+      <PublicNavbar settings={settings} />
+
+      {settings.showHero && <HeroSection settings={settings} />}
+      {settings.showAbout && <AboutSection settings={settings} />}
+      {settings.showTickets && <TicketsSection />}
+      {settings.showSponsorship && <SponsorshipSection />}
+      {settings.showGallery && <GallerySection />}
+      {settings.showContact && <ContactSection />}
+
+      <Footer />
+
+      {settings.whatsappEnabled && settings.whatsappNumber && (
+        <WhatsAppButton
+          number={settings.whatsappNumber}
+          message={settings.whatsappMessage ?? "Hello, I'd like to know more about this event."}
+        />
+      )}
     </div>
   );
 }
